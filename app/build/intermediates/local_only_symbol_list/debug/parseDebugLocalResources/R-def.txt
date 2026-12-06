@@ -1,0 +1,10 @@
+R_DEF: Internal format may change without notice
+local
+color beige
+color black
+color coffee
+color gray
+color white
+drawable logo
+string app_name
+style Theme.BoardKiller
