@@ -11,12 +11,7 @@ object NecEncoder {
         val pattern = mutableListOf<Int>()
         pattern.add(HDR_MARK)
         pattern.add(HDR_SPACE)
-
-        val bytes = intArrayOf(
-            address and 0xFF, (address shr 8) and 0xFF,
-            command and 0xFF, (command shr 8) and 0xFF
-        )
-
+        val bytes = intArrayOf(address and 0xFF, (address shr 8) and 0xFF, command and 0xFF, (command shr 8) and 0xFF)
         for (byte in bytes) {
             for (i in 0 until 8) {
                 val bit = (byte shr i) and 1
@@ -28,26 +23,18 @@ object NecEncoder {
         return pattern.toIntArray()
     }
 
-    fun fromParsedCommand(parsed: String): IntArray? {
-        val parts = parsed.split("|")
-        if (parts.size != 3) return null
-        val proto = parts[0]
-        val addrStr = parts[1]
-        val cmdStr = parts[2]
-
-        if (!proto.contains("NEC", ignoreCase = true)) return null // Пока поддерживаем только NEC
-
-        val addr = parseLittleEndian16(addrStr) ?: return null
-        val cmd = parseLittleEndian16(cmdStr) ?: return null
-        return encode(addr, cmd)
+    fun fromParsedCommand(addressHex: String, commandHex: String): IntArray? {
+        return try {
+            val addr = parseLittleEndian16(addressHex)
+            val cmd = parseLittleEndian16(commandHex)
+            encode(addr, cmd)
+        } catch (e: Exception) { null }
     }
 
-    private fun parseLittleEndian16(hex: String): Int? {
-        return try {
-            val parts = hex.trim().split("\\s+".toRegex())
-            val b0 = parts.getOrNull(0)?.toInt(16) ?: 0
-            val b1 = parts.getOrNull(1)?.toInt(16) ?: 0
-            (b1 shl 8) or b0
-        } catch (e: Exception) { null }
+    private fun parseLittleEndian16(hex: String): Int {
+        val parts = hex.trim().split("\\s+".toRegex())
+        val b0 = parts.getOrNull(0)?.toInt(16) ?: 0
+        val b1 = parts.getOrNull(1)?.toInt(16) ?: 0
+        return (b1 shl 8) or b0
     }
 }
